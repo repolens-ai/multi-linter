@@ -19,6 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate Docker build context
+        run: |
+          if find action -type l -print -quit | grep -q .; then
+            echo "::error::action/ contains symlinks; Docker build contexts must use regular files"
+            find action -type l -print
+            exit 1
+          fi
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
